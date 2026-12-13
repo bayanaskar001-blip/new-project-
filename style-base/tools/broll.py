@@ -37,11 +37,22 @@ def main():
             inputs += ["-loop", "1", "-t", f"{d + 0.1:.3f}", "-i", f]
         else:
             inputs += ["-ss", f"{c.get('offset', 0):.3f}", "-t", f"{d + 0.1:.3f}", "-i", f]
-        # cover + медленный наезд к центру (zoom растёт линейно за длительность клипа)
-        z = f"(1+({kb}-1)*t/{d:.3f})"
-        fc.append(f"[{i}:v]fps={fps},scale={W * 1.0:.0f}:{H}:force_original_aspect_ratio=increase,"
-                  f"crop={W}:{H},scale=w='ceil({W}*{z}/2)*2':h='ceil({H}*{z}/2)*2':eval=frame,"
-                  f"crop={W}:{H},setsar=1,format=yuv420p,setpts=PTS-STARTPTS+{c['from']:.3f}/TB[b{i}]")
+        z = f"(1+({kb}-1)*t/{d:.3f})"  # медленный наезд к центру за длительность клипа
+        if plan.get("fit", "cover") == "contain_blur":
+            # горизонтальный кадр на всю ширину поверх его же размытой копии (для 16:9 исходников низкого разрешения)
+            fh = round(W * 9 / 16 / 2) * 2; fy = plan.get("fg_y", (H - fh) // 2 - 120)
+            fc.append(f"[{i}:v]fps={fps},setsar=1,split[bg{i}][fg{i}]")
+            fc.append(f"[bg{i}]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
+                      f"boxblur=40:2,eq=brightness=-0.12:saturation=1.1[bgb{i}]")
+            fc.append(f"[fg{i}]scale={W}:{fh},scale=w='ceil({W}*{z}/2)*2':h='ceil({fh}*{z}/2)*2':eval=frame,"
+                      f"crop={W}:{fh}[fgz{i}]")
+            fc.append(f"[bgb{i}][fgz{i}]overlay=0:{fy},format=yuv420p,setpts=PTS-STARTPTS+{c['from']:.3f}/TB[b{i}]")
+            label_y = fy + fh + 50
+        else:
+            fc.append(f"[{i}:v]fps={fps},scale={W}:{H}:force_original_aspect_ratio=increase,"
+                      f"crop={W}:{H},scale=w='ceil({W}*{z}/2)*2':h='ceil({H}*{z}/2)*2':eval=frame,"
+                      f"crop={W}:{H},setsar=1,format=yuv420p,setpts=PTS-STARTPTS+{c['from']:.3f}/TB[b{i}]")
+            label_y = "h*0.80"
         fc.append(f"[{last}][b{i}]overlay=0:0:eof_action=pass:enable='between(t,{c['from']:.3f},{c['to']:.3f})'[o{i}]")
         last = f"o{i}"
         if plan.get("label", True) and c.get("label"):
@@ -49,7 +60,7 @@ def main():
             tf = os.path.join(tempfile.gettempdir(), f"lbl_{i}.txt"); open(tf, "w").write(txt)
             a = f"if(lt(t,{c['from']:.3f}+0.12),(t-{c['from']:.3f})/0.12,1)"
             fc.append(f"[{last}]drawtext=fontfile='{FONT}':textfile='{tf}':fontsize=66:fontcolor={C['caption_text']}:"
-                      f"x=(w-text_w)/2:y=h*0.80:shadowcolor={C['caption_shadow']}@0.65:shadowx=0:shadowy=4:"
+                      f"x=(w-text_w)/2:y={label_y}:shadowcolor={C['caption_shadow']}@0.65:shadowx=0:shadowy=4:"
                       f"alpha='{a}':enable='between(t,{c['from']:.3f},{c['to']:.3f})'[t{i}]")
             last = f"t{i}"
     fc.append(f"[{last}]format=yuv420p[vout]")
