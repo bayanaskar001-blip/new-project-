@@ -1,0 +1,15 @@
+import librosa, numpy as np, sys
+y,sr=librosa.load(sys.argv[1],sr=22050)
+hop=int(sr*0.05)
+S=np.abs(librosa.stft(y,n_fft=2048,hop_length=hop))
+f=librosa.fft_frequencies(sr=sr,n_fft=2048)
+def band(a,b): return 20*np.log10(S[(f>=a)&(f<b)].mean(0)+1e-9)
+lo,mid,hi=band(30,150),band(300,3000),band(6000,11000)
+t=np.arange(S.shape[1])*0.05
+print('t    low  mid  high')
+for i in range(0,len(t),2): print(f'{t[i]:5.2f} {lo[i]:5.0f} {mid[i]:5.0f} {hi[i]:5.0f}')
+on=librosa.onset.onset_strength(y=y,sr=sr)
+tempo=librosa.feature.tempo(onset_envelope=on,sr=sr)
+print('tempo',tempo)
+chroma=librosa.feature.chroma_cqt(y=y,sr=sr).mean(1)
+print('chroma',dict(zip(['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],np.round(chroma,2))))

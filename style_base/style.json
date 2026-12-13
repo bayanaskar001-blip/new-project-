@@ -1,0 +1,259 @@
+{
+ "name": "podcast_white_flash",
+ "reference": "instagram reel Dg448t8ITrx",
+ "canvas": {
+  "w": 1080,
+  "h": 1920,
+  "fps": 25
+ },
+ "transition_flash": {
+  "on_every_cut": true,
+  "alpha_per_frame_25fps": [
+   0.5,
+   1.0,
+   0.7,
+   0.5,
+   0.33,
+   0.17,
+   0.05,
+   0.0
+  ],
+  "color": "#FFFFFF",
+  "layer": "over_incoming_shot"
+ },
+ "card_entry": "hard_cut",
+ "card_exit": "flash",
+ "ending": {
+  "fade_to_black_s": 0.45,
+  "music_fade_s": 3.7
+ },
+ "zoom": {
+  "animated": false,
+  "alternate_crop": [
+   1.0,
+   1.18
+  ],
+  "card2_slow_zoom": 0.015
+ },
+ "subtitles": {
+  "font": "fonts/Montserrat-700.ttf",
+  "original_font": "Gilroy Bold",
+  "size_px": 84,
+  "line_gap_px": 84,
+  "color": "#FFFFFF",
+  "outline": 0,
+  "box": false,
+  "align": "left",
+  "margin_left_px": 73,
+  "baselines_y": [
+   1358,
+   1442
+  ],
+  "max_lines": 2,
+  "max_line_width_px": 850,
+  "word_reveal": {
+   "mode": "word_on_spoken_start",
+   "fade_s": 0.12
+  },
+  "roll_up": {
+   "duration_s": 0.2,
+   "old_line": "fade_out"
+  },
+  "reset_on_cut": true
+ },
+ "keyword_behind": {
+  "font": "fonts/Montserrat-800.ttf",
+  "scale_x": 1.3,
+  "uppercase": true,
+  "color": "#FFFFFF",
+  "opacity": 0.35,
+  "width_fraction": 0.92,
+  "center_y": 320,
+  "behind_person": true,
+  "appears": "on_cut"
+ },
+ "lower_third": {
+  "font": "fonts/Montserrat-800.ttf",
+  "scale_x": 1.35,
+  "name_px": 26,
+  "role_px": 18,
+  "x": 73,
+  "y_name": 1110,
+  "y_role": 1150,
+  "color": "#FFFFFF",
+  "whole_shot": true
+ },
+ "card_paper": {
+  "duration_s": 1.92,
+  "bg": "#D5D1C7",
+  "photo": {
+   "bw": true,
+   "frame_px": 14,
+   "rotate_deg": 2,
+   "box": [
+    0,
+    360,
+    1080,
+    1020
+   ],
+   "scale_in": [
+    1.03,
+    1.0,
+    0.2
+   ]
+  },
+  "name": {
+   "font": "fonts/EBGaramond-500.ttf",
+   "px": 44,
+   "color": "#2A3A9A",
+   "t": 0.22
+  },
+  "timeline_line": {
+   "color": "#2A3A9A",
+   "px": 3,
+   "t": [
+    0.3,
+    0.7
+   ]
+  },
+  "title": {
+   "font": "fonts/Montserrat-800.ttf",
+   "scale_x": 1.3,
+   "color": "#1B225F",
+   "one_word_per_line": true,
+   "y": [
+    1250,
+    1480
+   ],
+   "word_t": [
+    0.3,
+    0.42,
+    0.55
+   ],
+   "fade_s": 0.2
+  }
+ },
+ "card_collage": {
+  "duration_s": 1.92,
+  "bg": "#CED7E8",
+  "corner_tl": {
+   "color": "#172989",
+   "r": 260
+  },
+  "corner_br": {
+   "color": "#3051EB",
+   "r": 330
+  },
+  "title": {
+   "color": "#171F69",
+   "y": [
+    160,
+    500
+   ],
+   "line_t": [
+    0.0,
+    0.1,
+    0.2
+   ]
+  },
+  "heads": {
+   "sticker_border_px": 8,
+   "t": [
+    0.12,
+    0.32
+   ],
+   "scale_in": [
+    0.9,
+    1.0
+   ]
+  },
+  "dashes": {
+   "color": "#1B2A8A",
+   "angle_deg": 55,
+   "dash_px": 30,
+   "gap_px": 30,
+   "draw_t": [
+    0.12,
+    0.6
+   ]
+  }
+ },
+ "end_card": {
+  "overlay_darken": 0.6,
+  "vline": {
+   "color": "#3A5BF0",
+   "px": 4,
+   "x": 75,
+   "y": [
+    990,
+    1210
+   ]
+  },
+  "label": {
+   "font": "fonts/Montserrat-500.ttf",
+   "px": 26,
+   "tracking_em": 0.35,
+   "color": "#8EA0F0"
+  },
+  "title": {
+   "font": "fonts/Oswald-700.ttf",
+   "px": [
+    150,
+    110
+   ],
+   "color": "#FFFFFF",
+   "reveal": "mask_slide_up",
+   "t": [
+    0.15,
+    0.29
+   ],
+   "dur": 0.14
+  },
+  "guest": {
+   "px": 24,
+   "opacity": 0.8,
+   "t": 0.7
+  },
+  "cta_pill": {
+   "color": "#2B45E0",
+   "text_color": "#FFFFFF",
+   "t": 0.85,
+   "rise_px": 10
+  }
+ },
+ "palette": {
+  "navy": "#1B225F",
+  "navy2": "#171F69",
+  "blue": "#2A3A9A",
+  "bright_blue": "#3051EB",
+  "light_blue": "#8EA0F0",
+  "paper_warm": "#D5D1C7",
+  "paper_cold": "#CED7E8"
+ },
+ "audio": {
+  "target_lufs": -14,
+  "music": {
+   "style": "calm ambient piano/pad, no drums",
+   "key": "C major / A minor",
+   "under_speech_db": -29,
+   "audible_on_cards": true
+  },
+  "sfx": {
+   "card_in": "sub boom +0.2s after cut",
+   "end_title": "sub boom",
+   "flash": "none or very soft low thump",
+   "whoosh": false
+  }
+ },
+ "editing": {
+  "one_phrase_one_shot": true,
+  "max_gap_s": 0.15,
+  "phrase_len_s": [
+   1.5,
+   5
+  ],
+  "hook_first": true,
+  "j_cut_lead_s": 0.4,
+  "cards_in_speech_pauses": true
+ }
+}
