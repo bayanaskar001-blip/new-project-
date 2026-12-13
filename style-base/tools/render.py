@@ -33,6 +33,14 @@ T_OUT = STYLE["transitions"]["panel_out_push_up"]["duration_ms"] / 1000
 BG = STYLE["colors"]["panel_bg"].lstrip("#")
 
 
+def lufs(f, dur=None):
+    """Интегральная громкость файла (LUFS) — чтобы ставить музыку относительно голоса, а не вслепую."""
+    import re
+    cmd = ["ffmpeg", "-nostats", "-i", f] + (["-t", f"{dur:.3f}"] if dur else []) + ["-vn", "-af", "ebur128", "-f", "null", "-"]
+    out = subprocess.run(cmd, capture_output=True, text=True).stderr
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", out)[-1])
+
+
 def probe_dur(f):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                           "-of", "csv=p=0", f]).decode().strip())
@@ -102,11 +110,21 @@ def main():
         fc.append(f"[{last}]ass='{P(plan['captions'])}':fontsdir='{fonts}'[vc]"); last = "vc"
     fc.append(f"[{last}]format=yuv420p[vout]")
     # --- звук
-    amix = ["[0:a]atrim=0:" + f"{dur:.3f}" + ",asetpts=PTS-STARTPTS[a0]"]; al = ["[a0]"]
+    # голос: срез гула, плотная компрессия (как в референсе: ровно и «в лицо»), подъём разборчивости 2–4 кГц
+    voice = ("highpass=f=80,acompressor=threshold=-24dB:ratio=4:attack=5:release=120:makeup=6dB,"
+             "equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3")
+    amix = ["[0:a]atrim=0:" + f"{dur:.3f}" + f",asetpts=PTS-STARTPTS,{voice},asplit=2[a0][key]"]; al = ["[a0]"]
     if plan.get("music"):
         m = plan["music"]; inputs += ["-stream_loop", "-1", "-i", P(m["file"])]
-        amix.append(f"[{k}:a]atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,volume={m.get('gain_db', -17)}dB,"
-                    f"afade=t=in:d=0.3,afade=t=out:st={max(0, dur - 1.2):.3f}:d=1.2[am]"); al.append("[am]"); k += 1
+        # музыка на gain_db ниже голоса (по LUFS), убрана из полосы речи и приглушается, когда говорят
+        g = lufs(src, dur) - lufs(P(m["file"])) + m.get("gain_db", -17)
+        amix.append(f"[{k}:a]atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,volume={g:.1f}dB,"
+                    f"equalizer=f=1500:t=q:w=1.5:g=-4,"
+                    f"afade=t=in:d=0.3,afade=t=out:st={max(0, dur - 1.2):.3f}:d=1.2[mraw]")
+        amix.append("[mraw][key]sidechaincompress=threshold=0.05:ratio=6:attack=20:release=350[am]")
+        al.append("[am]"); k += 1
+    else:
+        amix.append("[key]anullsink")
     for j, sf in enumerate(plan.get("sfx", [])):
         inputs += ["-i", P(sf["file"])]; ms = int(sf["t"] * 1000)
         amix.append(f"[{k}:a]adelay={ms}|{ms},volume={sf.get('gain_db', -12)}dB[sx{j}]"); al.append(f"[sx{j}]"); k += 1
