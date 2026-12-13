@@ -17,7 +17,10 @@ plan.json (все времена — по таймлайну исходника;
   "zoom_anchor": [540, 600],          # точка, которая остаётся на месте при зуме (лицо); у сегмента можно "anchor": [x, y]
   "captions": "captions.ass",          # make_captions.py (необязательно)
   "music": {"file": "bed.mp3", "gain_db": -17},   # необязательно; зацикливается, fade-out в конце
-  "sfx": [{"t": 9.2, "file": "pop.wav", "gain_db": -12}]
+  "sfx": [{"t": 9.2, "file": "pop.wav", "gain_db": -12}],
+  "voice_sections": [[0, 8.24], [8.24, 24.29], [24.29, 33.18]],   # куски с разной записью голоса — выравниваются по громкости
+                                                                  # (элемент может быть {"from","to","treble": дБ} для глухого микрофона)
+  "voice_lufs": -16
 }
 Переход full→split начинается в момент "from" сплит-сегмента (въезд 370 мс),
 split→full заканчивается в момент "to" (выезд 300 мс) — как в референсе.
@@ -38,6 +41,13 @@ def lufs(f, dur=None):
     import re
     cmd = ["ffmpeg", "-nostats", "-i", f] + (["-t", f"{dur:.3f}"] if dur else []) + ["-vn", "-af", "ebur128", "-f", "null", "-"]
     out = subprocess.run(cmd, capture_output=True, text=True).stderr
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", out)[-1])
+
+
+def lufs_part(f, a0, a1):
+    import re
+    out = subprocess.run(["ffmpeg", "-nostats", "-ss", f"{a0:.3f}", "-t", f"{a1 - a0:.3f}", "-i", f, "-vn",
+                          "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", out)[-1])
 
 
@@ -110,14 +120,25 @@ def main():
         fc.append(f"[{last}]ass='{P(plan['captions'])}':fontsdir='{fonts}'[vc]"); last = "vc"
     fc.append(f"[{last}]format=yuv420p[vout]")
     # --- звук
-    # голос: срез гула, плотная компрессия (как в референсе: ровно и «в лицо»), подъём разборчивости 2–4 кГц
-    voice = ("highpass=f=80,acompressor=threshold=-24dB:ratio=4:attack=5:release=120:makeup=6dB,"
+    # голос: каждый кусок (разные дубли/микрофоны) приводим к одной громкости, иначе тихий дубль тонет
+    # (в одном ролике куски различались на 16 дБ); затем срез гула, компрессия и подъём разборчивости
+    VT = plan.get("voice_lufs", -16.0); amix = []
+    secs = plan.get("voice_sections") or [[0, dur]]
+    voice = ("highpass=f=80,acompressor=threshold=-24dB:ratio=3:attack=5:release=120:makeup=4dB,"
              "equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3200:t=q:w=1.2:g=3")
-    amix = ["[0:a]atrim=0:" + f"{dur:.3f}" + f",asetpts=PTS-STARTPTS,{voice},asplit=2[a0][key]"]; al = ["[a0]"]
+    secs = [s if isinstance(s, dict) else {"from": s[0], "to": s[1]} for s in secs]
+    for i, sec in enumerate(secs):
+        a0, a1 = sec["from"], sec["to"]
+        g = VT - lufs_part(src, a0, a1)
+        eq = f",highshelf=f=3500:g={sec['treble']}" if sec.get("treble") else ""
+        amix.append(f"[0:a]atrim={a0:.3f}:{a1:.3f},asetpts=PTS-STARTPTS,volume={g:.1f}dB{eq},"
+                    f"afade=t=in:d=0.02,afade=t=out:st={a1 - a0 - 0.02:.3f}:d=0.02[v{i}]")
+    amix.append("".join(f"[v{i}]" for i in range(len(secs))) + f"concat=n={len(secs)}:v=0:a=1,{voice},asplit=2[a0][key]")
+    al = ["[a0]"]
     if plan.get("music"):
         m = plan["music"]; inputs += ["-stream_loop", "-1", "-i", P(m["file"])]
-        # музыка на gain_db ниже голоса (по LUFS), убрана из полосы речи и приглушается, когда говорят
-        g = lufs(src, dur) - lufs(P(m["file"])) + m.get("gain_db", -17)
+        # музыка на gain_db ниже выровненного голоса, убрана из полосы речи и приглушается, когда говорят
+        g = VT - lufs(P(m["file"])) + m.get("gain_db", -20)
         amix.append(f"[{k}:a]atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,volume={g:.1f}dB,"
                     f"equalizer=f=1500:t=q:w=1.5:g=-4,"
                     f"afade=t=in:d=0.3,afade=t=out:st={max(0, dur - 1.2):.3f}:d=1.2[mraw]")

@@ -1,0 +1,80 @@
+{
+ "source": "/tmp/claude-0/s/202447294668/scratchpad/job2/in/src.mov",
+ "output": "/tmp/claude-0/s/202447294668/scratchpad/job2/final_nolabel.mp4",
+ "fit": "cover",
+ "kenburns": 1.08,
+ "label": false,
+ "clips": [
+  {
+   "from": 8.24,
+   "to": 9.52,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/tr.mp4",
+   "offset": 2,
+   "label": "Түркия"
+  },
+  {
+   "from": 9.52,
+   "to": 11.2,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/mv.mp4",
+   "offset": 2,
+   "label": "Мальдив аралдары"
+  },
+  {
+   "from": 11.2,
+   "to": 12.46,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/ae.mp4",
+   "offset": 1,
+   "label": "БАӘ"
+  },
+  {
+   "from": 12.46,
+   "to": 13.8,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/fr.mp4",
+   "offset": 2,
+   "label": "Франция"
+  },
+  {
+   "from": 13.8,
+   "to": 15.38,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/it.mp4",
+   "offset": 2,
+   "label": "Италия"
+  },
+  {
+   "from": 15.38,
+   "to": 18.02,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/es.mp4",
+   "offset": 2,
+   "label": "Испания"
+  },
+  {
+   "from": 18.02,
+   "to": 19.92,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/vn1.mp4",
+   "offset": 1,
+   "label": "Вьетнам"
+  },
+  {
+   "from": 19.92,
+   "to": 21.34,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/vn2.mp4",
+   "offset": 3,
+   "label": "Вьетнам"
+  },
+  {
+   "from": 21.34,
+   "to": 23.4,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/th1.mp4",
+   "offset": 1,
+   "label": "Тайланд"
+  },
+  {
+   "from": 23.4,
+   "to": 24.62,
+   "file": "/tmp/claude-0/s/202447294668/scratchpad/job2/stock/th2.mp4",
+   "offset": 2,
+   "label": "Тайланд",
+   "fade_out": 0.33
+  }
+ ]
+}

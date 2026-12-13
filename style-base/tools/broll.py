@@ -53,7 +53,10 @@ def main():
                       f"crop={W}:{H},scale=w='ceil({W}*{z}/2)*2':h='ceil({H}*{z}/2)*2':eval=frame,"
                       f"crop={W}:{H},setsar=1,format=yuv420p,setpts=PTS-STARTPTS+{c['from']:.3f}/TB[b{i}]")
             label_y = "h*0.80"
-        fc.append(f"[{last}][b{i}]overlay=0:0:eof_action=pass:enable='between(t,{c['from']:.3f},{c['to']:.3f})'[o{i}]")
+        fo = c.get("fade_out", 0); bl = f"b{i}"  # растворение клипа в исходник (уход с перебивки без резкой склейки)
+        if fo:
+            fc.append(f"[b{i}]format=yuva420p,fade=t=out:st={c['to'] - fo:.3f}:d={fo:.3f}:alpha=1[bf{i}]"); bl = f"bf{i}"
+        fc.append(f"[{last}][{bl}]overlay=0:0:eof_action=pass:enable='between(t,{c['from']:.3f},{c['to']:.3f})'[o{i}]")
         last = f"o{i}"
         if plan.get("label", True) and c.get("label"):
             txt = c["label"].replace(":", "\\:").replace("'", "’")
