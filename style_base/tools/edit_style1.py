@@ -12,7 +12,7 @@ W, H, FPS, SR = 1080, 1920, 25, 48000
 TEST = sys.argv[1:]  # list of global times to dump as png (test mode)
 
 NAVY, NAVY2, BLUE, BRIGHT, LIGHTB = (27, 34, 95), (23, 31, 105), (42, 58, 154), (48, 81, 235), (142, 160, 240)
-FLASH = [0.5, 1.0, 0.7, 0.5, 0.33, 0.17, 0.05]
+FLASH = []  # вспышки отключены по просьбе пользователя
 CARD_T = 1.92
 
 # ---------------- content ----------------
@@ -191,7 +191,6 @@ def fit_lines(text, fname, sx, maxw, size0, maxlines=3):
 
 # ---------------- cards ----------------
 def make_paper_card(q):
-    photo = polaroid(3.0 if q == 0 else 22.4)
     name, _ = text_rgba('Қарлығаш Нұраденқызы', 'EBGaramond-500.ttf', 46, BLUE)
     role, _ = text_rgba('Rai Tour негізін қалаушы', 'EBGaramond-500.ttf', 30, (95, 100, 135))
     words = QUESTIONS[q].upper().split()
@@ -201,24 +200,19 @@ def make_paper_card(q):
     L = [text_rgba(l, 'Montserrat-800.ttf', size, NAVY, 1.25)[0] for l in lines]
     def render(t, fi):
         f = PAPER.copy()
-        a = ease(t / 0.22); s = 1.03 - 0.03 * a
-        ph = scaled(photo, s)
-        wash = ph.copy(); wash[..., :3] = ph[..., :3] * a + (1 - a) * 0.85
-        blit(f, wash, W / 2 - ph.shape[1] / 2, 690 - ph.shape[0] / 2, a)
-        blit(f, name, W / 2 - name.shape[1] / 2, 255, ease((t - 0.22) / 0.15))
+        blit(f, name, W / 2 - name.shape[1] / 2, 620 + 12 * (1 - ease(t / 0.25)), ease(t / 0.2))
         if t >= 0.25:
             ln = (W - 540) * ease((t - 0.3) / 0.4)
-            cv2.rectangle(f, (540, 1088), (int(540 + ln), 1091), tuple(c / 255 for c in BLUE), -1)
-            cv2.circle(f, (540, 1089), int(8 * ease((t - 0.25) / 0.08)), tuple(c / 255 for c in BLUE), -1, cv2.LINE_AA)
-        blit(f, role, W / 2 - role.shape[1] / 2, 1112, ease((t - 0.4) / 0.2))
-        lh = int(size * 1.18); y0 = 1215
+            cv2.rectangle(f, (540, 738), (int(540 + ln), 741), tuple(c / 255 for c in BLUE), -1)
+            cv2.circle(f, (540, 739), int(8 * ease((t - 0.25) / 0.08)), tuple(c / 255 for c in BLUE), -1, cv2.LINE_AA)
+        blit(f, role, W / 2 - role.shape[1] / 2, 762, ease((t - 0.4) / 0.2))
+        lh = int(size * 1.18); y0 = 880
         for i, li in enumerate(L):
             blit(f, li, W / 2 - li.shape[1] / 2, y0 + i * lh, ease((t - 0.3 - 0.12 * i) / 0.2))
         return np.clip(f + grain(fi, 0.01), 0, 1)
     return render
 
 def make_collage_card(q):
-    st = sticker(12.2 if q == 1 else 34.2, 720)
     lines, size = fit_lines(QUESTIONS[q], 'Montserrat-800.ttf', 1.25, 900, 76, 3)
     L = [text_rgba(l, 'Montserrat-800.ttf', size, NAVY2, 1.25)[0] for l in lines]
     # dashed diagonals
@@ -232,17 +226,15 @@ def make_collage_card(q):
         cv2.circle(f, (W, H), 330, tuple(c / 255 for c in BRIGHT), -1, cv2.LINE_AA)
         lh = int(size * 1.2)
         for i, li in enumerate(L):
-            blit(f, li, W / 2 - li.shape[1] / 2, 210 + i * lh, ease((t - 0.1 * i) / 0.15))
+            blit(f, li, W / 2 - li.shape[1] / 2, 860 - len(L) * lh / 2 + i * lh + 20 * (1 - ease((t - 0.1 * i) / 0.25)), ease((t - 0.1 * i) / 0.15))
         prog = ease((t - 0.12) / 0.48)
         for (sx_, sy_) in starts:
-            Ltot = min(1500, (sy_ - 640) / math.sin(ang)) * prog; p = 0
+            Ltot = max(0, min(1500, (sy_ - 1180) / math.sin(ang))) * prog; p = 0
             while p < Ltot:
                 a = np.array([sx_, sy_]) + dvec * p; b = np.array([sx_, sy_]) + dvec * min(p + 30, Ltot)
                 cv2.line(f, tuple(int(v) for v in a), tuple(int(v) for v in b), tuple(c / 255 for c in (27, 42, 138)), 6, cv2.LINE_AA)
                 p += 62
         a = ease((t - 0.12) / 0.2)
-        sti = scaled(st, 0.9 + 0.1 * a)
-        blit(f, sti, 560 - sti.shape[1] / 2, 1130 - sti.shape[0] / 2, a)
         return np.clip(f + grain(fi, 0.012), 0, 1)
     return render
 
