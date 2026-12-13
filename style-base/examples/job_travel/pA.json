@@ -1,0 +1,1 @@
+{"duration": 5.2, "label": "күнделікті өмір", "widgets": [{"type": "heading", "t": 1.02, "parts": [["шаршадыңыз", "text"], [" ба?", "red"]], "parts_t": [0.25, 1.68], "y": 170, "size": 60}, {"type": "heading", "t": 1.98, "parts": [["жаңа өмір", "text"], ["  →  ", "arrow"], ["әлем", "red"]], "parts_t": [1.98, 3.66, 3.7], "y": 320, "size": 56, "underline_t": 4.78}]}

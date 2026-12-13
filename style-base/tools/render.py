@@ -14,7 +14,7 @@ plan.json (все времена — по таймлайну исходника;
     {"from": 8.77, "to": 9.2,  "layout": "full",  "zoom": 1.0},
     {"from": 9.2,  "to": 9.83, "layout": "full",  "zoom": 1.2}
   ],
-  "zoom_anchor": [540, 600],          # точка, которая остаётся на месте при зуме (лицо)
+  "zoom_anchor": [540, 600],          # точка, которая остаётся на месте при зуме (лицо); у сегмента можно "anchor": [x, y]
   "captions": "captions.ass",          # make_captions.py (необязательно)
   "music": {"file": "bed.mp3", "gain_db": -17},   # необязательно; зацикливается, fade-out в конце
   "sfx": [{"t": 9.2, "file": "pop.wav", "gain_db": -12}]
@@ -77,7 +77,8 @@ def main():
     fc.append(f"[0:v]fps={FPS},scale={W}:{H},setsar=1,split={n}" + "".join(f"[s{i}]" for i in range(n)))
     for i, s in enumerate(segs):
         z = s.get("zoom", 1.0) if s.get("layout", "full") != "split" else 1.0
-        cw, ch = W / z, H / z; cx, cy = ax * (1 - 1 / z), ay * (1 - 1 / z)
+        sx, sy = s.get("anchor", [ax, ay])  # своя точка зума у сегмента (другой план/кадр)
+        cw, ch = W / z, H / z; cx, cy = sx * (1 - 1 / z), sy * (1 - 1 / z)
         fc.append(f"[s{i}]trim=start={s['from']:.3f}:end={s['to']:.3f},setpts=PTS-STARTPTS,"
                   f"crop={cw:.1f}:{ch:.1f}:{cx:.1f}:{cy:.1f},scale={W}:{H},setsar=1[z{i}]")
     fc.append("".join(f"[z{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0,setpts=PTS-STARTPTS[vz]")

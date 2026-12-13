@@ -4,7 +4,7 @@
 Два режима входа:
   1) words.json из transcribe.py — блоки и акценты расставляются автоматически;
   2) captions.json (ручная разметка, как reference/timeline.json → blocks):
-     [{"pos": "right|top|top_center|...", "words": [["слово", t_появления, (t_голоса), "acc big"], ...]}, ...]
+     [{"pos": "right|top|top_center|...", ("x","y","align": поправка позиции), "words": [["слово", t_появления, (t_голоса), "acc big"], ...]}, ...]
 
     python3 make_captions.py words.json out.ass [--plan plan.json] [--lead 0.0]
     python3 make_captions.py captions.json out.ass --manual
@@ -104,8 +104,9 @@ POS = {"right": "split_right", "split": "split_right", "split_right": "split_rig
 
 
 def block_events(b, pos_key):
-    p = C["positions"][pos_key]
-    an = 9 if p["align"] == "right" else 8
+    p = dict(C["positions"][pos_key])
+    p.update({k: b[k] for k in ("x", "y", "align") if k in b})  # ручная поправка блока: не закрывать лицо
+    an = {"right": 9, "left": 7}.get(p["align"], 8)
     ps = p.get("scale", 1.0)  # у правого края текст крупнее, чем сверху по центру
     words = b["words"]; t0 = words[0][1]; t1 = b["clear"]
     rv = C["reveal"]; dur = rv["duration_ms"]; fb = rv["from_blur"]
