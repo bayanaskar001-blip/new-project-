@@ -1,0 +1,238 @@
+{
+  "name": "warm-coach-split",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "colors": {
+    "caption_text": "#F4E8D8",
+    "caption_accent": "#E8A43C",
+    "caption_shadow": "#1E0F05",
+    "panel_bg": "#EEE7D7",
+    "panel_text": "#2B2118",
+    "panel_red": "#A4081C",
+    "panel_accent": "#E8A43C",
+    "panel_track": "#E4DCD0",
+    "panel_card": "#E3D7C7",
+    "panel_label": "#8A8076",
+    "footage_grade": "тёплый: терракота/персик фон (#8B593E…#C86A3A), оливковая одежда, мягкий ключевой свет"
+  },
+  "fonts": {
+    "caption": {
+      "family": "Montserrat",
+      "file": "fonts/Montserrat-Bold.ttf",
+      "weight": 700,
+      "note": "в оригинале — геометрический гротеск с Λ-образной «л» и треугольной «д» (коммерческий шрифт, вероятно из CapCut). Montserrat Bold совпадает по ширине, весу и пропорциям; Montserrat Alternates НЕ подходит: у него кириллическая «т» выглядит как «m»"
+    },
+    "panel_heading": {
+      "family": "Montserrat",
+      "file": "fonts/Montserrat-ExtraBold.ttf",
+      "weight": 800
+    },
+    "panel_body": {
+      "family": "Montserrat",
+      "file": "fonts/Montserrat-Bold.ttf",
+      "weight": 700
+    }
+  },
+  "captions": {
+    "case": "как в речи, без CAPS; числа цифрами (2026, 100 000), пунктуация сохраняется",
+    "font_size": 81,
+    "big_scale": 1.4,
+    "line_height": 64,
+    "max_lines": 4,
+    "max_chars_per_line": 26,
+    "words_per_block": [
+      3,
+      8
+    ],
+    "shadow": {
+      "offset_y": 4,
+      "blur": 7,
+      "opacity": 0.6
+    },
+    "outline": 0,
+    "reveal": {
+      "mode": "word_by_word_accumulate",
+      "duration_ms": 100,
+      "from_alpha": 0,
+      "from_blur": 6,
+      "lead_ms": 0
+    },
+    "block_out": {
+      "duration_ms": 130,
+      "type": "fade"
+    },
+    "positions": {
+      "split_right": {
+        "anchor": "top_right",
+        "x": 1040,
+        "y": 1378,
+        "align": "right",
+        "scale": 1.18
+      },
+      "full_top": {
+        "anchor": "top_center",
+        "x": 540,
+        "y": 175,
+        "align": "center",
+        "scale": 1.0
+      },
+      "full_right": {
+        "anchor": "top_right",
+        "x": 1040,
+        "y": 1158,
+        "align": "right",
+        "scale": 1.18
+      }
+    },
+    "accent_rules": [
+      "числа и годы (2026, 2027, 100 000)",
+      "ключевое существительное фразы (мақсатты, жетістіктерге, саяхаттау)",
+      "имя и бренд (Азамат Скаков, PRIME)",
+      "оффер / CTA (тегін сабақ, дәл қазір, тіркеліп)",
+      "1 акцент на строку, максимум 2 на блок; big — только для главного слова мысли (маңызды, PRIME, жүз пайызға, тегін сабақ)"
+    ],
+    "soft_chars_per_line": 16,
+    "font_size_px_em": 56,
+    "font_size_note": "font_size — кегль для ASS/libass (там кегль = высота строки шрифта); визуально это 56 px em, межстрочный шаг 64 px"
+  },
+  "layout": {
+    "split": {
+      "panel_height": 760,
+      "video_offset_y": 400,
+      "video_scale": 1.0,
+      "panel_padding_x": 40,
+      "panel_label": {
+        "x": 30,
+        "y": 24,
+        "size": 16,
+        "color": "#8A8076"
+      },
+      "panel_scale": 1.5,
+      "panel_note": "панели рисуются в дизайн-единицах 720×507 и масштабируются ×1.5 до 1080×760"
+    },
+    "full": {
+      "video_offset_y": 0
+    },
+    "share_split_pct": 0.66,
+    "rhythm": "split-сегменты 5–12 с, full-сегменты 2–5 с; смена раскладки на границе мысли"
+  },
+  "zoom": {
+    "type": "hard_cut_punch_in (цифровой, без плавного наезда)",
+    "levels": [
+      1.0,
+      1.08,
+      1.1,
+      1.16,
+      1.2,
+      1.22,
+      1.26
+    ],
+    "rules": [
+      "в split-раскладке зум всегда 1.0",
+      "в full-раскладке каждые 1.5–3.5 с чередовать 1.0 ↔ 1.08–1.26",
+      "punch-in ставить на ударное слово (приветствие, PRIME, себепкер)",
+      "якорь зума — лицо (центр масштабирования ≈ x 540, y 600)",
+      "на выходе панели — короткий «удар» 1.30 на 2 кадра"
+    ]
+  },
+  "transitions": {
+    "panel_in_push_down": {
+      "duration_ms": 370,
+      "easing": "easeOutCubic",
+      "desc": "видео сдвигается вниз 0→400 px, панель въезжает сверху; контент панели fade-in через 150 мс"
+    },
+    "panel_out_push_up": {
+      "duration_ms": 300,
+      "easing": "easeInOutCubic",
+      "desc": "обратное движение, параллельно crossfade 100 мс"
+    },
+    "panel_in_staircase_wipe": {
+      "duration_ms": 430,
+      "desc": "бежевая плашка выезжает слева направо ступенькой, одновременно сдвиг видео"
+    },
+    "panel_in_stripes": {
+      "duration_ms": 360,
+      "desc": "горизонтальные полосы-жалюзи падают сверху, собираются в панель"
+    },
+    "panel_scene_change": {
+      "duration_ms": 380,
+      "desc": "контент уезжает влево + бежевая клякса-круг морфится и раскрывает новую сцену"
+    },
+    "caption_block_change": {
+      "desc": "старый блок гаснет за 130 мс, первое слово нового блока появляется в тот же момент"
+    }
+  },
+  "panel_widgets": {
+    "heading_number": {
+      "font": "panel_heading",
+      "size": 96,
+      "color": "panel_text"
+    },
+    "pill": {
+      "height": 52,
+      "radius": 26,
+      "fill": "panel_text",
+      "text_color": "#FFFFFF",
+      "text_size": 22,
+      "intro": "outline → fill, шаг 150 мс"
+    },
+    "progress_ring": {
+      "diameter": 210,
+      "stroke": 14,
+      "track": "panel_track",
+      "fill": "panel_red",
+      "count_ms": 1600,
+      "easing": "easeInOutCubic"
+    },
+    "counter": {
+      "size": 110,
+      "thousands_sep": " ",
+      "count_ms": 1600,
+      "easing": "easeOutCubic",
+      "caption_color": "panel_red"
+    },
+    "checklist": {
+      "box": 40,
+      "check_color": "panel_red",
+      "underline_color": "panel_red",
+      "item_gap": 92,
+      "draw_ms": 250
+    },
+    "cards_grid": {
+      "cols": 2,
+      "rows": 2,
+      "radius": 16,
+      "fill": "panel_card",
+      "number_color": "panel_red",
+      "stagger_ms": 200
+    },
+    "cta_button": {
+      "fill": "panel_text",
+      "text": "тіркелу ↓",
+      "intro": "scale 0.8→1.0, 200 мс, easeOutBack"
+    },
+    "scarcity_dots": {
+      "count": 10,
+      "filled": 8,
+      "color": "panel_red",
+      "stagger_ms": 80
+    }
+  },
+  "audio": {
+    "target_lufs": -14,
+    "true_peak_db": -1,
+    "voice": "компрессия + лимитер, ровно −8…−12 dB RMS",
+    "music_bed": {
+      "type": "спокойный эмбиент/пэд без ударных",
+      "level_below_voice_db": 17,
+      "never_silent": true
+    },
+    "sfx": {
+      "usage": "минимально: 1 мягкий щелчок/поп на жёсткий punch-in в начале основной части",
+      "level_db": -12
+    }
+  }
+}

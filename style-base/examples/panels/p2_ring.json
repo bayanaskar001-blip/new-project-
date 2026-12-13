@@ -1,0 +1,17 @@
+{
+ "duration": 5.54,
+ "label": "2026 мақсаттарым",
+ "widgets": [
+  {
+   "type": "ring",
+   "t": 0.44,
+   "count_t": 1.67,
+   "count_dur": 1.6,
+   "to": 100,
+   "label": "орындалды",
+   "label_t": 3.77,
+   "plus_t": 4.77,
+   "plus_label": "одан да артық"
+  }
+ ]
+}

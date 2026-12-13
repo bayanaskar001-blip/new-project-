@@ -1,0 +1,20 @@
+{
+ "duration": 5.7,
+ "label": "арманым",
+ "widgets": [
+  {
+   "type": "counter",
+   "t": 0.6,
+   "count_t": 1.0,
+   "count_dur": 1.6,
+   "to": 100000,
+   "caption": "адам",
+   "tag_t": 2.6,
+   "tag": [
+    "2027 —",
+    "PRIME"
+   ],
+   "pulse_t": 4.1
+  }
+ ]
+}
