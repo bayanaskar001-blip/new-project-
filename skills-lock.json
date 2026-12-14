@@ -126,6 +126,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "frontend-design": {
+      "commit": "c976f697a0dd0ea98e9836908c6954f490674239",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "plugins/frontend-design/skills/frontend-design/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
     "gestures": {
       "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "computedHash": "f0303491e662d2a3795a8115e986f876ce84c6c324feba20937c5008579730b9",
