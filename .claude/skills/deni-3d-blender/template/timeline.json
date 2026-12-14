@@ -1,0 +1,18 @@
+{
+  "fps": 30,
+  "frames": 120,
+  "width": 1080,
+  "height": 1920,
+  "engine": "eevee",
+  "words": {"steppe": 0.2, "door": 3.0},
+  "lights": {
+    "day":    {"az": 135, "el": 48, "energy": 4.0, "color": "#fff3e0", "sky": "#9cc2ea", "sky_strength": 0.9},
+    "golden": {"az": 200, "el": 8,  "energy": 3.2, "color": "#ffb36b", "sky": "#f2b984", "sky_strength": 0.6}
+  },
+  "shots": [
+    {"id": 1, "a": 1, "b": 60, "light": "day",
+     "cam": [{"pos": [14, -26, 9], "look": "yurt", "mm": 35}, {"pos": [9, -18, 5], "look": "yurt", "mm": 40}]},
+    {"id": 2, "a": 61, "b": 120, "light": "golden", "dof": 2.8,
+     "cam": [{"pos": [9, -18, 5], "look": "yurt", "mm": 40}, {"pos": [2.5, -12, 2.0], "look": "door", "mm": 45}]}
+  ]
+}
