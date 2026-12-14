@@ -126,6 +126,13 @@
       "source": "heygen-com/hyperframes",
       "sourceType": "github"
     },
+    "impeccable": {
+      "commit": "f62fb69834780a3794a15656a1121ed51e915c05",
+      "computedHash": "0634d05b0db7b63057386f22005717c2a4757426b2e719817d6092c738cb6cd2",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
     "improve-animations": {
       "commit": "8660acef2380863cd8a6f40febd208e4f396d0d2",
       "computedHash": "5fb3007c566b8cb3cae7b1e4a03e359f7773a52a281d018f598d95cdbb0d5a35",
