@@ -1,0 +1,100 @@
+/* Қысқы шрифттер. Подключение: <link rel="stylesheet" href="fonts/fonts.css"> */
+
+@font-face {
+  font-family: 'Bad Script';
+  src: url('woff2/BadScript-Regular.woff2') format('woff2'),
+       url('ttf/BadScript-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Caveat';
+  src: url('woff2/Caveat-VF.woff2') format('woff2'),
+       url('ttf/Caveat-VF.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Comfortaa';
+  src: url('woff2/Comfortaa-VF.woff2') format('woff2'),
+       url('ttf/Comfortaa-VF.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('woff2/CormorantGaramond-Italic-VF.woff2') format('woff2'),
+       url('ttf/CormorantGaramond-Italic-VF.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('woff2/CormorantGaramond-VF.woff2') format('woff2'),
+       url('ttf/CormorantGaramond-VF.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Kurale';
+  src: url('woff2/Kurale-Regular.woff2') format('woff2'),
+       url('ttf/Kurale-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Lobster';
+  src: url('woff2/Lobster-Regular.woff2') format('woff2'),
+       url('ttf/Lobster-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pacifico';
+  src: url('woff2/Pacifico-Regular.woff2') format('woff2'),
+       url('ttf/Pacifico-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('woff2/PlayfairDisplay-Italic-VF.woff2') format('woff2'),
+       url('ttf/PlayfairDisplay-Italic-VF.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('woff2/PlayfairDisplay-VF.woff2') format('woff2'),
+       url('ttf/PlayfairDisplay-VF.ttf') format('truetype');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Yeseva One';
+  src: url('woff2/YesevaOne-Regular.woff2') format('woff2'),
+       url('ttf/YesevaOne-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
