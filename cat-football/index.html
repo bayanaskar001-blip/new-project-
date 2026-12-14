@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="kk" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Rubik"; font-weight: 300 900; src: url(assets/fonts/rubik-cyrillic-ext.woff2) format("woff2"); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; }
+      @font-face { font-family: "Rubik"; font-weight: 300 900; src: url(assets/fonts/rubik-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+      @font-face { font-family: "Rubik"; font-weight: 300 900; src: url(assets/fonts/rubik-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      :root {
+        --ground: #000;
+        --ink: #ffffff;
+        --font-display: "Rubik", "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-display); }
+      .abs { position: absolute; }
+      #stage { position: absolute; inset: 0; transform-origin: 50% 50%; overflow: hidden; }
+      #wall {
+        position: absolute; inset: 0;
+        background:
+          repeating-linear-gradient(90deg, rgba(255,255,255,0.18) 0 38px, rgba(255,255,255,0) 38px 76px),
+          linear-gradient(180deg, #ffe9c9 0%, #ffd49c 70%, #f6b977 100%);
+      }
+      #window {
+        left: 70px; top: 300px; width: 300px; height: 380px; border-radius: 26px;
+        background: linear-gradient(180deg, #8fd3ff 0%, #c9ecff 70%, #e8f7ff 100%);
+        border: 18px solid #fff7ea; box-shadow: 0 14px 30px rgba(150, 80, 20, 0.25), inset 0 0 0 6px rgba(0,0,0,0.04);
+      }
+      #window::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 14px; margin-left: -7px; background: #fff7ea; }
+      #window::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 14px; margin-top: -7px; background: #fff7ea; }
+      #poster {
+        left: 610px; top: 330px; width: 250px; height: 320px; border-radius: 12px; background: #1f3b73;
+        border: 12px solid #7a4a22; box-shadow: 0 14px 26px rgba(120, 60, 10, 0.3);
+        color: #ffd23f; text-align: center; font-weight: 900; font-size: 40px; line-height: 1; padding-top: 196px; letter-spacing: 0.02em;
+      }
+      #poster .ball { position: absolute; left: 58px; top: 34px; width: 110px; height: 110px; }
+      #socket { left: 935px; top: 860px; width: 84px; height: 96px; border-radius: 18px; background: linear-gradient(160deg, #ffffff, #e4ded5); box-shadow: 0 6px 14px rgba(120,60,10,0.3); }
+      #socket::before, #socket::after { content: ""; position: absolute; top: 40px; width: 12px; height: 22px; border-radius: 6px; background: #3a3a3a; }
+      #socket::before { left: 24px; } #socket::after { right: 24px; }
+      #table-top { left: -40px; top: 1290px; width: 1000px; height: 52px; border-radius: 0 26px 26px 0; background: linear-gradient(180deg, #d9925a 0%, #b86b35 100%); box-shadow: 0 10px 0 #8d4c22; }
+      #table-front { left: -40px; top: 1340px; width: 990px; height: 600px; background: linear-gradient(180deg, #9a5528 0%, #6e3a19 100%); }
+      #table-front::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 40px; background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0)); }
+      #cat { left: 150px; top: 548px; width: 660px; height: 792px; overflow: visible; z-index: 5; }
+      #glass { left: 715px; top: 1150px; width: 90px; height: 150px; z-index: 4; transform-origin: 50% 100%; }
+      #monitor { left: 730px; top: 1050px; width: 300px; height: 250px; z-index: 3; }
+      #monitor .box { position: absolute; left: 0; top: 0; width: 300px; height: 200px; border-radius: 18px; background: linear-gradient(180deg, #2b2f3a, #14161c); box-shadow: 0 10px 20px rgba(0,0,0,0.35); }
+      #monitor .scr { position: absolute; left: 15px; top: 15px; width: 270px; height: 170px; border-radius: 8px; background: linear-gradient(160deg, #0d4d5c, #06262e); overflow: hidden; }
+      #monitor .tag { position: absolute; left: 12px; top: 10px; font-weight: 900; font-size: 34px; color: #fff; letter-spacing: 0.04em; }
+      #monitor .tag b { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #ff3b3b; margin-left: 8px; vertical-align: middle; }
+      #monitor .hand { position: absolute; left: 0; right: 0; top: 54px; text-align: center; font-size: 80px; line-height: 1; opacity: 0; }
+      #monitor .dark { position: absolute; inset: 0; background: #000; opacity: 0; }
+      #monitor .stand { position: absolute; left: 130px; top: 196px; width: 40px; height: 50px; background: #22252d; }
+      #monitor .foot { position: absolute; left: 80px; top: 238px; width: 140px; height: 14px; border-radius: 8px; background: #22252d; }
+      #cable { left: 0; top: 0; width: 1080px; height: 1920px; z-index: 2; overflow: visible; pointer-events: none; }
+      #plug { left: 951px; top: 900px; width: 52px; height: 70px; z-index: 6; transform-origin: 50% 0%; }
+      #spark { left: 920px; top: 860px; width: 140px; height: 140px; z-index: 7; opacity: 0; }
+
+      .hook {
+        left: 60px; right: 60px; top: 150px; text-align: center; z-index: 20;
+        font-weight: 900; font-size: 92px; line-height: 1.05; color: #fff; letter-spacing: -0.01em;
+        -webkit-text-stroke: 14px #1b1b1b; paint-order: stroke fill; text-shadow: 0 10px 0 rgba(0,0,0,0.25);
+      }
+      .bubble {
+        z-index: 21; padding: 30px 40px; border-radius: 48px; font-weight: 800; font-size: 54px; line-height: 1.12;
+        background: #fff; color: #1b1b1b; box-shadow: 0 12px 0 rgba(0,0,0,0.18); border: 7px solid #1b1b1b;
+      }
+      .bubble small { display: block; font-size: 36px; font-weight: 600; opacity: 0.65; margin-top: 6px; }
+      .bubble::after { content: ""; position: absolute; width: 46px; height: 46px; background: inherit; border-right: 7px solid #1b1b1b; border-bottom: 7px solid #1b1b1b; transform: rotate(45deg); }
+      #shout { left: 40px; top: 360px; width: 640px; background: #ff4d4d; color: #fff; transform-origin: 0% 50%; }
+      #shout::after { left: -18px; top: 70px; transform: rotate(135deg); }
+      #say1 { left: 380px; top: 330px; width: 650px; transform-origin: 30% 100%; }
+      #say1::after { left: 120px; bottom: -30px; }
+      #boom { left: 700px; top: 1560px; z-index: 22; font-weight: 900; font-size: 150px; color: #ffd23f; -webkit-text-stroke: 16px #1b1b1b; paint-order: stroke fill; transform: rotate(-10deg); }
+      #varbox { left: 250px; top: 640px; width: 560px; height: 380px; z-index: 19; overflow: visible; }
+
+      #replay { left: 0; top: 0; width: 1080px; height: 1920px; z-index: 30; transform-origin: 0 0; overflow: hidden; background: #08161c; }
+      #replay .scene { position: absolute; inset: 0; filter: saturate(0.45) contrast(1.12) brightness(0.95); }
+      #replay .tint { position: absolute; inset: 0; background: rgba(20, 140, 150, 0.22); mix-blend-mode: multiply; }
+      #replay .lines { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.05) 0 3px, rgba(0,0,0,0) 3px 7px); }
+      #replay .bar { position: absolute; left: 0; right: 0; top: 0; height: 190px; background: linear-gradient(180deg, rgba(0,0,0,0.85), rgba(0,0,0,0)); }
+      #replay .var { position: absolute; left: 60px; top: 70px; padding: 10px 26px; border-radius: 14px; background: #fff; color: #08161c; font-weight: 900; font-size: 64px; letter-spacing: 0.06em; }
+      #replay .rec { position: absolute; left: 300px; top: 86px; color: #fff; font-weight: 800; font-size: 46px; }
+      #replay .rec i { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: #ff3b3b; margin-right: 14px; vertical-align: 2px; }
+      #replay .speed { position: absolute; right: 60px; top: 84px; color: #9ef0ff; font-weight: 800; font-size: 50px; }
+      #replay .tc { position: absolute; right: 60px; bottom: 80px; color: #fff; font-weight: 600; font-size: 40px; font-family: "JetBrains Mono", monospace; opacity: 0.85; }
+      #replay .card { position: absolute; left: 50px; bottom: 210px; padding: 20px 30px; border-left: 14px solid #ffd23f; background: rgba(8, 22, 28, 0.85); color: #fff; font-weight: 800; font-size: 46px; line-height: 1.15; }
+      #replay .card small { display: block; font-size: 32px; font-weight: 600; color: #9ef0ff; }
+      #stamp { position: absolute; left: 120px; top: 380px; padding: 18px 40px; border: 12px solid #ff3b3b; border-radius: 22px; color: #ff3b3b; font-weight: 900; font-size: 92px; line-height: 1; transform: rotate(-9deg); background: rgba(255,255,255,0.9); text-align: center; }
+      #stamp small { display: block; font-size: 44px; font-weight: 800; margin-top: 8px; }
+      #flashW { left: 0; top: 0; width: 1080px; height: 1920px; background: #fff; z-index: 40; opacity: 0; }
+
+      #ending { left: 0; top: 0; width: 1080px; height: 1920px; background: #000; z-index: 50; }
+      #ending .t1 { position: absolute; left: 60px; right: 60px; top: 300px; text-align: center; color: #fff; font-weight: 900; font-size: 84px; line-height: 1.1; }
+      #ending .t1 span { color: #ff4d4d; }
+      #ending .snow { position: absolute; left: 340px; top: 540px; width: 400px; padding: 14px 0; text-align: center; border-radius: 12px; border: 4px solid rgba(255,255,255,0.35); color: rgba(255,255,255,0.7); font-weight: 600; font-size: 40px; letter-spacing: 0.08em; }
+      #eyes { position: absolute; left: 290px; top: 860px; width: 500px; height: 220px; overflow: visible; }
+      #say2 { left: 120px; top: 1260px; width: 840px; text-align: center; }
+      #say2::after { left: 380px; top: -30px; transform: rotate(-135deg); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <div id="stage">
+        <div id="wall"></div>
+        <div id="window" class="abs"></div>
+        <div id="poster" class="abs" data-layout-ignore>
+          <svg class="ball" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#111" stroke-width="4" /><polygon points="50,30 68,43 61,64 39,64 32,43" fill="#111" /><path d="M50 30 L50 6 M68 43 L91 36 M61 64 L75 84 M39 64 L25 84 M32 43 L9 36" stroke="#111" stroke-width="4" /></svg>
+          ЧЕМПИОН
+        </div>
+        <div id="socket" class="abs"></div>
+        <svg id="cable" class="abs" viewBox="0 0 1080 1920">
+          <path id="cablePath" d="M977 968 C 980 1010, 1060 1010, 1010 1080" fill="none" stroke="#2a2a2a" stroke-width="12" stroke-linecap="round" />
+        </svg>
+        <svg id="plug" class="abs" viewBox="0 0 52 70">
+          <rect x="15" y="-4" width="6" height="18" rx="3" fill="#b8b8b8" /><rect x="31" y="-4" width="6" height="18" rx="3" fill="#b8b8b8" />
+          <rect x="4" y="10" width="44" height="44" rx="12" fill="#3a3d44" /><rect x="20" y="52" width="12" height="18" rx="5" fill="#2a2a2a" />
+        </svg>
+        <svg id="spark" class="abs" viewBox="0 0 140 140">
+          <polygon points="70,0 82,52 140,40 90,76 128,128 70,94 18,136 46,80 0,52 56,54" fill="#ffe14d" stroke="#ff9a1f" stroke-width="5" />
+        </svg>
+        <div id="table-front" class="abs"></div>
+        <div id="table-top" class="abs"></div>
+
+        <div id="monitor" class="abs" data-layout-ignore>
+          <div class="stand"></div><div class="foot"></div>
+          <div class="box"><div class="scr"><div class="tag">VAR<b></b></div><div class="hand">✋</div><div class="dark"></div></div></div>
+        </div>
+
+        <svg id="glass" class="abs" viewBox="0 0 90 150">
+          <path d="M6 4 L84 4 L76 146 L14 146 Z" fill="rgba(220,240,255,0.55)" stroke="#9cc6e6" stroke-width="5" stroke-linejoin="round" />
+          <path d="M11 46 L79 46 L76 142 L14 142 Z" fill="#fffdf5" />
+          <path d="M11 46 Q 45 56 79 46" fill="none" stroke="#e8e0cc" stroke-width="4" />
+          <path d="M20 14 L24 130" stroke="rgba(255,255,255,0.9)" stroke-width="6" stroke-linecap="round" />
+        </svg>
+
+        <!-- БАУЫРСАҚ: chubby ginger tabby, folded left ear, emerald eyes, white bib + white front socks, sky-blue jersey #00 -->
+        <svg id="cat" class="abs" data-layout-ignore viewBox="0 0 600 720">
+          <defs>
+            <radialGradient id="fur" cx="45%" cy="30%" r="75%"><stop offset="0" stop-color="#ffc06a" /><stop offset="0.6" stop-color="#f39433" /><stop offset="1" stop-color="#cf6a1c" /></radialGradient>
+            <radialGradient id="furHead" cx="42%" cy="32%" r="72%"><stop offset="0" stop-color="#ffcb7d" /><stop offset="0.55" stop-color="#f59a3a" /><stop offset="1" stop-color="#d06b1d" /></radialGradient>
+            <linearGradient id="jersey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc8ff" /><stop offset="1" stop-color="#2e8fdc" /></linearGradient>
+            <radialGradient id="iris" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#b8ffb0" /><stop offset="0.55" stop-color="#37c46a" /><stop offset="1" stop-color="#0d7a45" /></radialGradient>
+            <radialGradient id="white" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#eadfd2" /></radialGradient>
+          </defs>
+          <!-- tail -->
+          <path id="tail" d="M455 640 C 560 640, 600 540, 545 470 C 520 440, 540 410, 565 420" fill="none" stroke="#e8842a" stroke-width="46" stroke-linecap="round" />
+          <path d="M548 452 C 535 436, 545 418, 565 420" fill="none" stroke="#c4611a" stroke-width="46" stroke-linecap="round" />
+          <!-- haunches -->
+          <ellipse cx="170" cy="655" rx="95" ry="52" fill="url(#fur)" />
+          <ellipse cx="430" cy="655" rx="95" ry="52" fill="url(#fur)" />
+          <ellipse cx="128" cy="690" rx="50" ry="22" fill="#f0a050" /><ellipse cx="472" cy="690" rx="50" ry="22" fill="#f0a050" />
+          <!-- body -->
+          <ellipse cx="300" cy="530" rx="190" ry="168" fill="url(#fur)" />
+          <ellipse cx="300" cy="620" rx="115" ry="72" fill="url(#white)" />
+          <!-- jersey -->
+          <path d="M138 420 Q 300 360 462 420 L 486 572 Q 300 628 114 572 Z" fill="url(#jersey)" />
+          <path d="M114 572 Q 300 628 486 572" fill="none" stroke="#ffd23f" stroke-width="12" />
+          <path d="M248 392 L300 452 L352 392" fill="url(#white)" />
+          <path d="M248 392 L300 452 L352 392" fill="none" stroke="#ffd23f" stroke-width="13" stroke-linejoin="round" />
+          <text x="300" y="548" text-anchor="middle" font-family="Rubik" font-weight="900" font-size="96" fill="#ffd23f" stroke="#1d5f9e" stroke-width="7" paint-order="stroke">00</text>
+          <!-- left arm (viewer left) -->
+          <g id="armL">
+            <rect x="140" y="425" width="78" height="80" rx="30" fill="#4fb0f2" transform="rotate(8 175 440)" />
+            <rect x="148" y="470" width="64" height="160" rx="32" fill="url(#fur)" transform="rotate(8 175 440)" />
+            <ellipse cx="158" cy="638" rx="46" ry="36" fill="url(#white)" />
+            <path d="M142 660 L144 646 M158 664 L158 648 M174 660 L172 646" stroke="#cbb9a6" stroke-width="5" stroke-linecap="round" />
+          </g>
+          <!-- head -->
+          <g id="head">
+            <!-- right ear (upright) -->
+            <path d="M392 140 L 478 32 L 506 200 Z" fill="url(#furHead)" stroke="#c4611a" stroke-width="4" stroke-linejoin="round" />
+            <path d="M412 146 L 470 70 L 488 182 Z" fill="#ffb3b8" />
+            <!-- left ear (folded) -->
+            <path d="M94 200 L 120 70 L 208 140 Z" fill="url(#furHead)" stroke="#c4611a" stroke-width="4" stroke-linejoin="round" />
+            <path d="M120 70 L 86 130 L 150 122 Z" fill="#e8842a" stroke="#c4611a" stroke-width="4" stroke-linejoin="round" />
+            <path d="M126 150 L 140 118 L 182 146 Z" fill="#ffb3b8" />
+            <ellipse cx="300" cy="268" rx="208" ry="168" fill="url(#furHead)" />
+            <!-- cheek tufts -->
+            <path d="M96 290 L 70 316 L 104 320 L 82 346 L 118 340" fill="#f59a3a" />
+            <path d="M504 290 L 530 316 L 496 320 L 518 346 L 482 340" fill="#f59a3a" />
+            <!-- tabby M -->
+            <path d="M262 112 Q 270 150 266 176 M300 104 Q 300 140 300 168 M338 112 Q 330 150 334 176" stroke="#c4611a" stroke-width="12" stroke-linecap="round" fill="none" />
+            <path d="M118 250 Q 150 246 170 256 M112 282 Q 146 280 164 288 M482 250 Q 450 246 430 256 M488 282 Q 454 280 436 288" stroke="#c4611a" stroke-width="9" stroke-linecap="round" fill="none" />
+            <!-- muzzle -->
+            <ellipse cx="300" cy="352" rx="92" ry="60" fill="url(#white)" />
+            <ellipse cx="190" cy="336" rx="36" ry="20" fill="#ff8f8f" opacity="0.45" />
+            <ellipse cx="410" cy="336" rx="36" ry="20" fill="#ff8f8f" opacity="0.45" />
+            <!-- eyes -->
+            <g id="eyes">
+              <ellipse cx="222" cy="262" rx="62" ry="68" fill="#2a1408" />
+              <ellipse cx="378" cy="262" rx="62" ry="68" fill="#2a1408" />
+              <ellipse cx="222" cy="262" rx="55" ry="61" fill="url(#iris)" />
+              <ellipse cx="378" cy="262" rx="55" ry="61" fill="url(#iris)" />
+              <g id="pupils">
+                <ellipse id="pupL" cx="226" cy="266" rx="24" ry="38" fill="#0b0b0b" />
+                <ellipse id="pupR" cx="382" cy="266" rx="24" ry="38" fill="#0b0b0b" />
+                <circle cx="210" cy="240" r="15" fill="#fff" /><circle cx="366" cy="240" r="15" fill="#fff" />
+                <circle cx="238" cy="290" r="6" fill="#fff" opacity="0.9" /><circle cx="394" cy="290" r="6" fill="#fff" opacity="0.9" />
+              </g>
+            </g>
+            <!-- brows -->
+            <path id="browL" d="M178 182 Q 220 168 262 180" stroke="#8a3f10" stroke-width="10" stroke-linecap="round" fill="none" />
+            <path id="browR" d="M338 180 Q 380 168 422 182" stroke="#8a3f10" stroke-width="10" stroke-linecap="round" fill="none" />
+            <!-- nose + mouth -->
+            <path d="M282 326 Q 300 320 318 326 Q 312 344 300 348 Q 288 344 282 326 Z" fill="#ff7f94" />
+            <path id="mouthSmug" d="M300 348 L300 360 M300 360 Q 284 382 264 368 M300 360 Q 316 382 342 362" stroke="#5a2a10" stroke-width="7" stroke-linecap="round" fill="none" />
+            <g id="mouthO" opacity="0"><ellipse cx="300" cy="380" rx="26" ry="32" fill="#5a1a1a" /><ellipse cx="300" cy="396" rx="16" ry="12" fill="#ff7f94" /></g>
+            <!-- whiskers -->
+            <path d="M226 352 L 120 336 M226 366 L 116 372 M374 352 L 480 336 M374 366 L 484 372" stroke="#fff6ea" stroke-width="5" stroke-linecap="round" />
+            <!-- sweat -->
+            <path id="sweat" d="M480 150 Q 500 186 494 204 Q 484 222 466 210 Q 456 196 480 150 Z" fill="#8fd6ff" stroke="#3b8fd0" stroke-width="4" opacity="0" />
+          </g>
+          <!-- right arm (viewer right) : pivot 425 440 -->
+          <g id="armR">
+            <rect x="388" y="420" width="78" height="84" rx="30" fill="#4fb0f2" />
+            <rect x="394" y="466" width="64" height="168" rx="32" fill="url(#fur)" />
+            <ellipse cx="426" cy="640" rx="46" ry="36" fill="url(#white)" />
+            <path d="M410 662 L412 648 M426 666 L426 650 M442 662 L440 648" stroke="#cbb9a6" stroke-width="5" stroke-linecap="round" />
+          </g>
+        </svg>
+
+        <svg id="varbox" class="abs" viewBox="0 0 560 380">
+          <rect id="varRect" x="20" y="20" width="520" height="340" rx="22" fill="none" stroke="#ffffff" stroke-width="16" stroke-dasharray="1720" stroke-dashoffset="1720" stroke-linejoin="round" />
+        </svg>
+
+        <div id="hook" class="abs hook">кім сындырды? 🤨</div>
+        <div id="shout" class="abs bubble">БАУЫРСАҚ!!! опять?! 😡<small>иесі, ас үйден</small></div>
+        <div id="say1" class="abs bubble">тоқта-тоқта! VAR қарайық 🖐️<small>стоп, смотрим VAR</small></div>
+        <div id="boom" class="abs">ДЗЫҢ!</div>
+      </div>
+
+      <div id="replay" class="abs">
+        <div class="scene">
+          <svg viewBox="0 0 1080 1920" width="1080" height="1920">
+            <defs>
+              <radialGradient id="rfur" cx="45%" cy="30%" r="80%"><stop offset="0" stop-color="#ffc06a" /><stop offset="1" stop-color="#d06b1d" /></radialGradient>
+            </defs>
+            <rect width="1080" height="1920" fill="#f3c98f" />
+            <rect y="1310" width="860" height="80" fill="#c97b42" /><rect y="1390" width="850" height="560" fill="#7a401c" />
+            <g id="rglass">
+              <path d="M520 920 L740 920 L716 1310 L544 1310 Z" fill="rgba(220,240,255,0.6)" stroke="#9cc6e6" stroke-width="10" />
+              <path d="M532 1040 L728 1040 L716 1300 L544 1300 Z" fill="#fffdf5" />
+              <path d="M552 950 L566 1280" stroke="#fff" stroke-width="14" stroke-linecap="round" />
+            </g>
+            <g id="rpaw">
+              <rect x="-300" y="1110" width="760" height="150" rx="75" fill="url(#rfur)" />
+              <path d="M-200 1120 L-180 1250 M-60 1120 L-40 1250 M80 1120 L100 1250" stroke="#c4611a" stroke-width="22" stroke-linecap="round" />
+              <ellipse cx="450" cy="1185" rx="105" ry="92" fill="#fff8ef" />
+              <ellipse cx="500" cy="1185" rx="30" ry="34" fill="#ffadb8" />
+              <circle cx="470" cy="1110" r="18" fill="#ffadb8" /><circle cx="470" cy="1260" r="18" fill="#ffadb8" />
+            </g>
+          </svg>
+        </div>
+        <div class="tint"></div>
+        <svg class="abs" style="left: 0; top: 0" width="1080" height="1920" viewBox="0 0 1080 1920">
+          <line id="offLine" x1="520" y1="760" x2="520" y2="1460" stroke="#ff3b3b" stroke-width="10" stroke-dasharray="26 16" opacity="0" />
+          <circle id="rcircle" cx="470" cy="1185" r="190" fill="none" stroke="#ff3b3b" stroke-width="16" stroke-dasharray="1194" stroke-dashoffset="1194" transform="rotate(-90 470 1185)" />
+        </svg>
+        <div class="lines"></div>
+        <div class="bar"></div>
+        <div class="var">VAR</div>
+        <div class="rec"><i></i>ҚАЙТА ҚАРАУ</div>
+        <div class="speed">×0.25</div>
+        <div class="card">№00 БАУЫРСАҚ<small>позиция: диван 🛋️</small></div>
+        <div class="tc" id="tc" data-layout-ignore>00:00:01:00</div>
+        <div id="stamp">ҚОЛ ОЙЫНЫ ✋<small>рука, 100%</small></div>
+      </div>
+
+      <div id="flashW" class="abs"></div>
+
+      <div id="ending" class="abs">
+        <div class="snow">СИГНАЛ ЖОҚ</div>
+        <div class="t1">VAR: <span>техникалық ақау</span> 🔌</div>
+        <svg id="eyes2" viewBox="0 0 500 220" style="position: absolute; left: 290px; top: 860px; width: 500px; height: 220px; overflow: visible">
+          <defs>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          </defs>
+          <g id="eyeLids" filter="url(#glow)">
+            <ellipse cx="120" cy="110" rx="78" ry="58" fill="#4dff88" />
+            <ellipse cx="380" cy="110" rx="78" ry="58" fill="#4dff88" />
+            <ellipse cx="132" cy="112" rx="14" ry="44" fill="#041a0c" />
+            <ellipse cx="392" cy="112" rx="14" ry="44" fill="#041a0c" />
+          </g>
+        </svg>
+        <div id="say2" class="abs bubble">дәлел жоқ — айып жоқ 😌<small>нет доказательств — нет нарушения</small></div>
+      </div>
+
+      <audio id="a-bed" class="clip" src="assets/sfx/bed_sneaky.wav" data-start="0" data-duration="4.3" data-volume="0.55" data-fade-out="0.3"></audio>
+      <audio id="a-crash" class="clip" src="assets/sfx/crash.wav" data-start="1.22" data-duration="0.9" data-volume="1"></audio>
+      <audio id="a-whistle" class="clip" src="assets/sfx/whistle.wav" data-start="2.4" data-duration="0.75" data-volume="0.7"></audio>
+      <audio id="a-beep" class="clip" src="assets/sfx/var_beep.wav" data-start="3.7" data-duration="0.6" data-volume="0.7"></audio>
+      <audio id="a-whoosh1" class="clip" src="assets/sfx/whoosh.wav" data-start="4.05" data-duration="0.55" data-volume="0.8"></audio>
+      <audio id="a-slowmo" class="clip" src="assets/sfx/slowmo.wav" data-start="4.6" data-duration="0.9" data-volume="0.7"></audio>
+      <audio id="a-tension" class="clip" src="assets/sfx/tension.wav" data-start="4.6" data-duration="2.6" data-volume="0.7" data-fade-out="0.3"></audio>
+      <audio id="a-crowd" class="clip" src="assets/sfx/crowd.wav" data-start="5.9" data-duration="2.2" data-volume="0.75"></audio>
+      <audio id="a-whoosh2" class="clip" src="assets/sfx/whoosh.wav" data-start="7.0" data-duration="0.55" data-volume="0.7"></audio>
+      <audio id="a-plug" class="clip" src="assets/sfx/plug.wav" data-start="8.33" data-duration="0.8" data-volume="1"></audio>
+      <audio id="a-sting" class="clip" src="assets/sfx/sting.wav" data-start="9.15" data-duration="0.85" data-volume="0.7"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const S = (o) => Object.assign({ svgOrigin: "425 440" }, o);
+      const SL = (o) => Object.assign({ svgOrigin: "175 440" }, o);
+
+      // initial states
+      tl.set("#armR", S({ rotation: -22, scaleY: 1 }), 0);
+      tl.set("#armL", SL({ rotation: 4 }), 0);
+      tl.set("#pupils", { x: 0, y: 0 }, 0);
+      tl.set(["#shout", "#say1", "#boom"], { opacity: 0, scale: 0.4 }, 0);
+      tl.set("#hook", { opacity: 0, scale: 1.4, y: -20 }, 0);
+      tl.set("#monitor", { x: 420 }, 0);
+      tl.set("#cable", { opacity: 0 }, 0);
+      tl.set("#replay", { x: 745, y: 1065, scaleX: 0.25, scaleY: 170 / 1920, opacity: 0 }, 0);
+      tl.set("#stamp", { opacity: 0, scale: 2.4 }, 0);
+      tl.set("#ending", { opacity: 0 }, 0);
+      tl.set(["#say2", ".t1", ".snow"], { opacity: 0 }, 0);
+      tl.set("#eyeLids", { opacity: 0, scaleY: 1, svgOrigin: "250 110" }, 0);
+
+      // 0.0 – 1.25 hook: deadpan push, glass falls
+      tl.to("#hook", { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: "back.out(2.2)" }, 0.05);
+      tl.to("#pupils", { x: -4, y: 6, duration: 0.3 }, 0.1); // staring at camera
+      tl.to("#glass", { x: 120, duration: 0.75, ease: "power1.inOut" }, 0.15);
+      tl.to("#armR", S({ rotation: -46, scaleY: 1.29, duration: 0.75, ease: "power1.inOut" }), 0.15);
+      tl.to("#glass", { rotation: 28, duration: 0.15, ease: "power1.in" }, 0.9);
+      tl.to("#glass", { y: 900, rotation: 120, duration: 0.32, ease: "power2.in" }, 1.0);
+      tl.to("#armR", S({ rotation: -22, scaleY: 1, duration: 0.3, ease: "power2.out" }), 1.0);
+
+      // 1.25 crash
+      tl.to("#boom", { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(3)" }, 1.24);
+      tl.to("#boom", { opacity: 0, duration: 0.2 }, 2.0);
+      tl.to("#stage", { x: 18, y: -12, duration: 0.05, yoyo: true, repeat: 5, ease: "none" }, 1.24);
+      tl.set("#stage", { x: 0, y: 0 }, 1.55);
+
+      // 1.5 owner shouts, cat freezes
+      tl.to("#shout", { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.5)" }, 1.5);
+      tl.to("#hook", { opacity: 0, duration: 0.2 }, 1.5);
+      tl.to("#pupL", { rx: 12, ry: 16, duration: 0.15 }, 1.55);
+      tl.to("#pupR", { rx: 12, ry: 16, duration: 0.15 }, 1.55);
+      tl.to("#pupils", { x: -14, y: 0, duration: 0.15 }, 1.55);
+      tl.to("#mouthSmug", { opacity: 0, duration: 0.05 }, 1.55);
+      tl.to("#mouthO", { opacity: 1, duration: 0.05 }, 1.55);
+      tl.to("#cat", { y: -26, duration: 0.12, yoyo: true, repeat: 1, ease: "power2.out" }, 1.55);
+      tl.to("#shout", { opacity: 0, scale: 0.8, duration: 0.2 }, 2.45);
+
+      // 2.4 – 3.6 VAR gesture
+      tl.to("#pupL", { rx: 24, ry: 38, duration: 0.2 }, 2.4);
+      tl.to("#pupR", { rx: 24, ry: 38, duration: 0.2 }, 2.4);
+      tl.to("#pupils", { x: 0, y: 4, duration: 0.2 }, 2.4);
+      tl.to("#mouthO", { opacity: 0, duration: 0.05 }, 2.45);
+      tl.to("#mouthSmug", { opacity: 1, duration: 0.05 }, 2.45);
+      tl.to("#armR", S({ rotation: -165, duration: 0.3, ease: "back.out(1.6)" }), 2.4);
+      tl.to("#armL", SL({ rotation: 165, duration: 0.3, ease: "back.out(1.6)" }), 2.4);
+      tl.to("#varRect", { attr: { "stroke-dashoffset": 0 }, duration: 0.7, ease: "power1.inOut" }, 2.6);
+      tl.to("#armR", S({ rotation: -140, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }), 2.6);
+      tl.to("#armL", SL({ rotation: 140, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }), 2.6);
+      tl.to("#say1", { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)" }, 2.55);
+      tl.to("#browL", { y: -10, duration: 0.2 }, 2.5);
+      tl.to("#browR", { y: -10, duration: 0.2 }, 2.5);
+      tl.to("#varbox", { opacity: 0, duration: 0.25 }, 3.55);
+      tl.to("#say1", { opacity: 0, scale: 0.8, duration: 0.2 }, 3.9);
+      tl.to("#armR", S({ rotation: 8, duration: 0.3, ease: "power2.out" }), 3.6);
+      tl.to("#armL", SL({ rotation: 4, duration: 0.3, ease: "power2.out" }), 3.6);
+
+      // 3.6 VAR monitor arrives
+      tl.to("#monitor", { x: 0, duration: 0.4, ease: "back.out(1.4)" }, 3.6);
+      tl.to("#cable", { opacity: 1, duration: 0.2 }, 3.85);
+      tl.to("#pupils", { x: 18, y: 10, duration: 0.25 }, 3.75);
+
+      // 4.05 zoom into monitor → replay
+      tl.to("#replay", { opacity: 1, duration: 0.05 }, 4.05);
+      tl.to("#replay", { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.5, ease: "power3.inOut" }, 4.05);
+      tl.fromTo("#rpaw", { x: -260 }, { x: 0, duration: 1.3, ease: "power1.inOut" }, 4.6);
+      tl.to("#rglass", { x: 70, rotation: 4, svgOrigin: "630 1310", duration: 1.2, ease: "power1.in" }, 5.4);
+      tl.to("#offLine", { opacity: 1, duration: 0.2 }, 5.3);
+      tl.to("#rcircle", { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.out" }, 5.7);
+      tl.to("#stamp", { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2)" }, 6.2);
+      tl.to("#stamp", { rotation: -5, duration: 0.1, yoyo: true, repeat: 3 }, 6.42);
+      // timecode ticks
+      ["00:00:01:04","00:00:01:08","00:00:01:12","00:00:01:16","00:00:01:20","00:00:02:00","00:00:02:04"].forEach((v, i) => {
+        tl.call(() => { document.getElementById("tc").textContent = v; }, null, 4.6 + i * 0.35);
+      });
+      tl.call(() => { document.getElementById("tc").textContent = "00:00:01:00"; }, null, 0.01);
+
+      // 7.0 back to kitchen, monitor shows ✋
+      tl.to("#replay", { x: 745, y: 1065, scaleX: 0.25, scaleY: 170 / 1920, duration: 0.4, ease: "power3.inOut" }, 7.0);
+      tl.to("#replay", { opacity: 0, duration: 0.08 }, 7.36);
+      tl.to("#monitor .hand", { opacity: 1, duration: 0.05 }, 7.36);
+      tl.to("#monitor .scr", { backgroundColor: "#7a1010", duration: 0.05 }, 7.36);
+
+      // 7.45 – 8.35 guilty → reach plug
+      tl.to("#sweat", { opacity: 1, y: 0, duration: 0.15 }, 7.45);
+      tl.fromTo("#sweat", { y: -10 }, { y: 30, duration: 0.8, ease: "power1.in" }, 7.45);
+      tl.to("#pupils", { x: -6, y: 6, duration: 0.15 }, 7.45); // look at camera
+      tl.to("#browL", { y: 0, rotation: 14, svgOrigin: "220 178", duration: 0.2 }, 7.45);
+      tl.to("#browR", { y: 0, rotation: -14, svgOrigin: "380 178", duration: 0.2 }, 7.45);
+      tl.to("#pupils", { x: 26, y: -12, duration: 0.15 }, 7.75); // eyes slide to socket
+      tl.to("#armR", S({ rotation: -108, scaleY: 1.72, duration: 0.45, ease: "power2.inOut" }), 7.85);
+
+      // 8.33 yank
+      tl.to("#armR", S({ rotation: -60, scaleY: 1.0, duration: 0.18, ease: "power3.in" }), 8.33);
+      tl.to("#plug", { x: -150, y: 90, rotation: -200, duration: 0.25, ease: "power2.out" }, 8.33);
+      tl.to("#cablePath", { attr: { d: "M840 1050 C 900 1100, 1060 1010, 1010 1080" }, duration: 0.25 }, 8.33);
+      tl.to("#spark", { opacity: 1, scale: 1.3, duration: 0.06 }, 8.33);
+      tl.to("#spark", { opacity: 0, scale: 0.6, duration: 0.12 }, 8.42);
+      tl.to("#monitor .dark", { opacity: 1, duration: 0.04 }, 8.36);
+
+      // 8.5 TV-off collapse
+      tl.to("#flashW", { opacity: 0.9, duration: 0.06 }, 8.48);
+      tl.to("#stage", { scaleY: 0.006, duration: 0.12, ease: "power2.in" }, 8.5);
+      tl.to("#flashW", { scaleY: 0.006, duration: 0.12, ease: "power2.in" }, 8.5);
+      tl.to(["#stage", "#flashW"], { scaleX: 0, duration: 0.12, ease: "power2.in" }, 8.62);
+
+      // 8.75 ending
+      tl.to("#ending", { opacity: 1, duration: 0.05 }, 8.74);
+      tl.to(".snow", { opacity: 1, duration: 0.15 }, 8.8);
+      tl.to(".t1", { opacity: 1, y: 0, duration: 0.25, ease: "back.out(2)" }, 8.85);
+      tl.to("#eyeLids", { opacity: 1, duration: 0.15 }, 9.0);
+      tl.to("#eyeLids", { scaleY: 0.08, duration: 0.07, yoyo: true, repeat: 1 }, 9.4);
+      tl.to("#eyeLids", { x: -20, duration: 0.2 }, 9.65);
+      tl.fromTo("#say2", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)" }, 9.15);
+      tl.to("#root", { opacity: 1, duration: 0.01 }, 9.99);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
